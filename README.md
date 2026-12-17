@@ -4,7 +4,7 @@
 
 This repository contains the KiCad project and Gerber files for a Super Nintendo
 LoROM Cartridge without Save functionality that allows to create replica
-cartridges using 27C400, 27C800 and 27C160 EPROMS. When you have SNES
+cartridges using 27C400, 27C800 or 27C160 EPROMS. When you have SNES
 cartridge images (usually SFC files), you can burn one or more of them onto the
 EPROM (depending on the size), and use the cartridge on your SNES like a normal
 cartridge.
@@ -45,7 +45,7 @@ page.
   EPROM directly to the PCB, but I prefer to use sockets. Keep in mind that the
   cartridge will not fit into a cartridge shell when you use sockets.
 
-* __1x PIC12F629-I/P DIP-8__.
+* __1x PIC12F629-I/P DIP-8 (or alternatively PIC12F675-I/P or PIC12F683-I/P)__.
 
   This microcontroller simulates the CIC chip that is required on SNES
   cartridges. When powering on the console, the SNES communicates with this
@@ -53,7 +53,8 @@ page.
   legit CIC chip on the cartridge. This was a security scheme enforced by
   Nintendo to make sure that only properly licensed cartridges worked on the
   SNES. Today, this scheme is cracked, and we use this PIC instead of a real
-  CIC.
+  CIC. The silkscreen says "PIC12F629", but alternatively you may also use a
+  PIC12F675 or PIC12F683, depending on availability and price in your region.
 
 * (Optional) __1x 8 Pin Socket 2.54mm pitch 7.62mm width__.
 
@@ -70,9 +71,10 @@ page.
 
 * (Optional) __3x 10kOhm Resistors__.
 
-  Three pull-up resistors, one for the "/PAIR" input of the PIC (required), and
-  two for the address lines A18 and A19 which get switched by the DIP switch
-  (optional, only required when you actually install the DIP switch).
+  Three pull-up resistors, one for the "/PAIR" input of the PIC (optional, can
+  simply be replaced by a short wire), and two for the address lines A18 and A19
+  which get switched by the DIP switch (optional, only required when you
+  actually install the DIP switch).
 
 * (Optional) __1x DIP Switch 2 Pin__.
 
@@ -97,10 +99,10 @@ silk screen (to the right in the image below).
 
 [![Soldering the Socket for the EPROM](images/EPROM_Socket.preview.jpg)](images/EPROM_Socket.jpg?raw=1)
 
-### Soldering the Socket for the PIC12F629 (U2)
+### Soldering the Socket for the PIC12F629/PIC12F675/PIC12F683 (U2)
 
-Now solder the small 8 pin socket for the PIC12F629 (U2). This socket is also
-optional, you can also solder the PIC directly to the PCB.
+Now solder the small 8 pin socket for the PIC12F629/PIC12F675/PIC12F683 (U2).
+This socket is also optional, you can also solder the PIC directly to the PCB.
 
 When you solder the PIC directly to the PCB, you have program it before doing
 so! See below for more information.
@@ -122,7 +124,7 @@ Solder the three pullup resistors R1, R2 and R3. R1 and R2 are the pullup
 resistors for the address lines A18 and A19. They are optional, you only need to
 install them when you install the DIP switch (see next step for more
 information). R3 is the pullup resistor for the "/PAIR" input of the PIC and is
-required.
+also optional, you can simply replace it with a short piece of wire.
 
 [![Soldering the Pullup Resistors](images/Pullup_Resistors.preview.jpg)](images/Pullup_Resistors.jpg?raw=1)
 
@@ -150,9 +152,9 @@ negative side.
 
 [![Soldering the Electrolytic Capacitor](images/Electrolytic_Capacitor.preview.jpg)](images/Electrolytic_Capacitor.jpg?raw=1)
 
-## Programming the Firmware on the PIC12F629
+## Programming the Firmware on the PIC12F629/PIC12F675/PIC12F683
 
-[![Programming the PIC12F629](images/Programming_the_PIC.preview.jpg)](images/Programming_the_PIC.jpg?raw=1)
+[![Programming the PIC](images/Programming_the_PIC.preview.jpg)](images/Programming_the_PIC.jpg?raw=1)
 
 On each cartridge there has to be a CIC chip that proves to the console that
 this is a legit cartridge licensed by Nintendo. Nowadays, this security chip is
@@ -167,24 +169,26 @@ The actual source code (if you are interested) is available on Github:
 https://github.com/mrehkopf/sd2snes/tree/master/cic/supercic
 
 What you need for programming the PIC is the file "supercic-key_p12f629.hex"
-inside the zip file from the first link and of course a programmer. I own the
-popular TL866 II Plus and will demonstrate how to install the firmware using
-this programmer and the corresponding Xgpro software, but the approach will be
-similar when using other types of programmers.
+(resp. "supercic-key_p12f675.hex" or "supercic-key_p12f683.hex" depending on the
+PIC you use) inside the zip file from the first link and of course a programmer.
+I own the popular TL866 II Plus and will demonstrate how to install the firmware
+using this programmer and the corresponding Xgpro software, but the approach
+will be similar when using other types of programmers.
 
-First, insert the PIC12F629 into the programmer like shown in the picture above.
-The notch faces the lever (right in the image).
+First, insert the PIC12F629/PIC12F675/PIC12F683 into the programmer like shown
+in the picture above. The notch faces the lever (right in the image).
 
-[![Programming the PIC12F629](images/Xgpro_PIC12F1629.preview.png)](images/Xgpro_PIC12F1629.png?raw=1)
+[![Programming the PIC12](images/Xgpro_PIC12F1629.preview.png)](images/Xgpro_PIC12F1629.png?raw=1)
 
-Then, start the Xgpro software, select the PIC12F629 IC, load
-"supercic-key_p12f629.hex", and program the PIC. It is important to realize that
-the .hex-File contains three parts, the Flash (code) section with the firmware,
-the EEPROM (persistent memory) section with the PAL/NTSC flag, and the Fuses.
-The Xgpro software will programm all three sections in one go, but when you use
-another programmer and software combination, you might have to program these
-three parts separately. Either way, carefully check that all parts got
-programmed correctly, otherwise the cartridge will not work.
+Then, start the Xgpro software, select the PIC12F629/PIC12F675/PIC12F683 IC,
+load "supercic-key_p12f629.hex", "supercic-key_p12f675.hex" or
+"supercic-key_p12f683.hex" respectively, and program the PIC. It is important to
+realize that the .hex-File contains three parts, the Flash (code) section with
+the firmware, the EEPROM (persistent memory) section with the PAL/NTSC flag, and
+the Fuses. The Xgpro software will programm all three sections in one go, but
+when you use another programmer and software combination, you might have to
+program these three parts separately. Either way, carefully check that all parts
+got programmed correctly, otherwise the cartridge will not work.
 
 ## Programming Cartridge Images on the EPROM
 
@@ -355,7 +359,7 @@ and the console immediately crashes.
 
 When the cartridge does not work, there are two different failure modes:
 
-1. You do not get a video signal at all. This means that the PIC12F629 on the
+1. You do not get a video signal at all. This means that the PIC on the
    cartridge was not able to unlock the SNES. When you have a PAL (european)
    SNES and try to use the cartridge for the first time, this is actually
    normal, because the firmware on the PIC simulates a NTSC (american) lockout
@@ -368,7 +372,7 @@ When the cartridge does not work, there are two different failure modes:
 2. You get a video signal, but the screen is all black or completly garbled.
    This means that the SNES is not able to correctly read the contents of the
    EPROM. Usually that can be fixed by wiggling the cartridge carefully a little
-   bit in the slot. When that does not work, remove the cartridge an try to
+   bit in the slot. When that does not work, remove the cartridge and try to
    clean the edge connector, especially remove any flux that might be left over
    from soldering the cartridge. When this also does not help, you have to check
    that the EPROM is correctly programmed, that it has the right orientation
